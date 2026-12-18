@@ -19,6 +19,8 @@ import DayNightFlowers from './night/DayNightFlowers'
 import RealGrass from './night/RealGrass'
 import { ReelDriver, ReelCamera, updateOverlay } from './night/Reel'
 import * as THREE from 'three'
+import WeddingCamera from './wedding/WeddingCamera'
+import WeddingArch from './wedding/WeddingArch'
 
 const QUALITY = {
   low: { flowers: 0.45, grass: 60000, sprites: 160000, leaves: 90000, butterflies: 14, shadows: 1024, dof: false },
@@ -60,7 +62,8 @@ function Sun({ mapSize }) {
 
 const FX = new URLSearchParams(window.location.search).get('fx') !== '0' // ?fx=0 turns off post effects (debugging)
 
-export default function World({ quality = 'high' }) {
+export default function World({ quality = 'high', wedding = false, chapter = 0, reduced = false, onReady }) {
+  const cinematic = REEL || wedding
   const q = QUALITY[quality] || QUALITY.high
   return (
     <>
@@ -72,25 +75,26 @@ export default function World({ quality = 'high' }) {
       <Sky />
       <Clouds />
       <Terrain />
-      <Grass count={REEL ? Math.round(q.grass * 0.5) : q.grass} />
-      {REEL && !location.search.includes('nog') && <RealGrass />}
+      <Grass count={cinematic ? Math.round(q.grass * 0.5) : q.grass} />
+      {cinematic && !location.search.includes('nog') && <RealGrass blades={wedding && quality === 'low' ? 45000 : wedding && quality === 'medium' ? 100000 : 200000} />}
       <LeafSprites count={q.leaves} />
       <SpriteFlowers count={q.sprites} />
       {/* hand-built 3D species are now a supporting cast; the photo library leads */}
-      {!REEL && <Flowers density={q.flowers * 0.5} />}
+      {!cinematic && <Flowers density={q.flowers * 0.5} />}
       <PhotoFlowers quality={quality} />
-      {!REEL && <Rabbits />}
+      {!cinematic && <Rabbits />}
       {!location.search.includes('nob') && <Butterflies count={q.butterflies} />}
       <Pollen />
       <DriftingPetals />
       <LightRays />
-      {REEL ? <><ReelDriver /><ReelCamera /></> : <CameraDirector />}
-      {REEL && <DayNightFlowers />}
+      {wedding ? <WeddingCamera chapter={chapter} reduced={reduced} onReady={onReady} /> : REEL ? <><ReelDriver /><ReelCamera /></> : <CameraDirector />}
+      {cinematic && <DayNightFlowers />}
+      {wedding && chapter < 4 && <WeddingArch /> }
       <NightFlowers />
       <Fireflies />
-      {REEL && <FireflyHearts />}
-      {FX && <EffectComposer multisampling={4}>
-        {q.dof ? <DepthOfField worldFocusDistance={4.5} worldFocusRange={9} bokehScale={2.2} /> : <></>}
+      {cinematic && <FireflyHearts text={wedding ? 'Elías & Génesis' : 'for you'} />}
+      {FX && <EffectComposer multisampling={wedding ? 0 : 4}>
+        {q.dof && !wedding ? <DepthOfField worldFocusDistance={4.5} worldFocusRange={9} bokehScale={2.2} /> : <></>}
         <NightGrade />
         <Bloom mipmapBlur luminanceThreshold={0.82} luminanceSmoothing={0.25} intensity={0.45} radius={0.65} />
         <Vignette eskil={false} offset={0.35} darkness={0.42} />

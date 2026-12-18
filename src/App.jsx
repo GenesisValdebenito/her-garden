@@ -6,11 +6,13 @@ import Overlay from './ui/Overlay'
 import { REEL, CODE, SCENE_H } from './night/tod'
 import { CodeEditor } from './night/CodeEditor'
 import { ReelOverlay } from './night/Reel'
+import WeddingInvitation from './wedding/WeddingInvitation'
 
 // ?q=low | medium | high (default high). Lower it on laptops with integrated graphics.
 const quality = new URLSearchParams(window.location.search).get('q') || 'high'
 
 export default function App() {
+  if (!REEL && !CODE && !new URLSearchParams(window.location.search).has('garden')) return <WeddingInvitation />
   return (
     <>
       <div style={CODE ? { position: 'fixed', left: 0, top: 0, width: '100%', height: SCENE_H } : { position: 'fixed', inset: 0 }}>

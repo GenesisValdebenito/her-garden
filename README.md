@@ -58,3 +58,19 @@ You get `her_garden_reel.mp4` (1080×1920, 30 fps).
   - `NightGrade.jsx`: the moonlight colour grade
   - `CodeEditor.jsx`: the typing code
 - `src/world/`, `src/garden/`: the valley (terrain, sky, sprites, photo flowers)
+
+## Prototipo de invitación · Elías & Génesis
+
+La ruta principal muestra la invitación 3D del 22 de enero de 2027, con seis
+secciones navegables con botones, menú, flechas del teclado o gestos sobre el jardín.
+La opción **Vista sencilla** desactiva WebGL y las transiciones; se activa también
+si el dispositivo solicita movimiento reducido. El sonido ambiental es opcional.
+
+- `/?garden`: jardín interactivo original
+- `/?reel` y `/?reel&code`: reel original
+- `/?q=low`: reduce la densidad del jardín en la invitación
+
+La confirmación de asistencia es exclusivamente una demostración en memoria,
+sin envío ni persistencia de datos. Los horarios se basan en el borrador de la
+boda; las direcciones, fotografías, asignaciones e integración con Boda-EyG
+quedan pendientes. Se conserva el crédito original de Her Garden.
