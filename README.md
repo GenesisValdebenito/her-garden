@@ -62,9 +62,16 @@ You get `her_garden_reel.mp4` (1080×1920, 30 fps).
 ## Prototipo de invitación · Elías & Génesis
 
 La ruta principal muestra la invitación 3D del 22 de enero de 2027, con seis
-secciones navegables con botones, menú, flechas del teclado o gestos sobre el jardín.
-La opción **Vista sencilla** desactiva WebGL y las transiciones; se activa también
-si el dispositivo solicita movimiento reducido. El sonido ambiental es opcional.
+recuerdos por un sendero que avanza con el botón Caminar, el teclado o gestos.
+La foto inicial del jardín aparece desde el HTML; una flor SVG indica la carga
+mientras se prepara WebGL. Tras dos fotogramas renderizados, el jardín 3D aparece
+con una transición suave. La opción **Vista con foto** conserva los recuerdos y
+el recorrido sin WebGL: las capturas reales de cada parada se encuentran en
+`public/wedding/posters/`. La vista fotográfica se selecciona automáticamente
+si se solicita movimiento reducido, falla WebGL, se pierde su contexto o no
+carga en 25 segundos; el botón permite volver a intentar el jardín 3D.
+No requiere vídeo ni audio para cargar. Sin una primera conexión no se garantiza
+la apertura offline de toda la aplicación. El sonido ambiental es opcional.
 
 - `/?garden`: jardín interactivo original
 - `/?reel` y `/?reel&code`: reel original

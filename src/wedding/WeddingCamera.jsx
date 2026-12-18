@@ -7,7 +7,7 @@ import { reel, MOON, sm, DUR } from '../night/tod'
 import { STOPS, FIRST, LAST } from './trail'
 
 export default function WeddingCamera({ trail, marker, onArrive, onReady }) {
-  const ready = useRef(false)
+  const ready = useRef(0)
   const v = useMemo(() => {
     const f = walkPose(DUR, new THREE.Vector3(), new THREE.Vector3())
     return { a: new THREE.Vector3(), b: new THREE.Vector3(), look: new THREE.Vector3(), dir: new THREE.Vector3(), anchor: new THREE.Vector3(), anchorDir: new THREE.Vector3(), axis: new THREE.Vector3(0,1,0), f: f.applyAxisAngle(new THREE.Vector3(0,1,0), -.2) }
@@ -60,7 +60,8 @@ export default function WeddingCamera({ trail, marker, onArrive, onReady }) {
         marker.current.style.visibility = visible ? 'visible' : 'hidden'
       } else marker.current.style.visibility = 'hidden'
     }
-    if (!ready.current) { ready.current = true; onReady?.() }
+    // Allow the renderer to finish two frames before revealing the live scene.
+    if (ready.current < 3 && ++ready.current === 3) onReady?.()
   }, -20)
   return null
 }
