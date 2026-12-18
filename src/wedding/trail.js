@@ -1,7 +1,9 @@
-// Relative paths in public/wedding/ can be added once the couple supplies the clips.
+// Temporary silent garden clip for playback testing; replace with the couple’s approved videos.
+const demo = {video: import.meta.env.BASE_URL+'wedding/video/recuerdo-demo.mp4', webm: import.meta.env.BASE_URL+'wedding/video/recuerdo-demo.webm', videoDemo:true}
+const memory = url => url ? {video:url} : import.meta.env.VITE_WEDDING_DEMO==='true' ? demo : {video:null}
 export const STOPS = [
-  { p: .15, key: 'inicio', title: 'Nuestro comienzo', action: 'Ver recuerdo', icon: 'video', video: null },
-  { p: .176, key: 'historia', title: 'Nuestra historia', action: 'Ver recuerdo', icon: 'video', video: null },
+  { p: .15, key: 'inicio', title: 'Nuestro comienzo', action: 'Ver recuerdo', icon: 'video', ...memory(import.meta.env.VITE_WEDDING_VIDEO_INICIO) },
+  { p: .176, key: 'historia', title: 'Nuestra historia', action: 'Ver recuerdo', icon: 'video', ...memory(import.meta.env.VITE_WEDDING_VIDEO_HISTORIA) },
   { p: .207, key: 'eventos', title: 'El gran día', action: 'Ver horarios', icon: 'calendar' },
   { p: .234, key: 'detalles', title: 'Detalles de la boda', action: 'Descubrir', icon: 'flower' },
   { p: .26, key: 'confirmar', title: '¿Nos acompañas?', action: 'Confirmar asistencia', icon: 'letter' },

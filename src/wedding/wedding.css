@@ -137,3 +137,55 @@
 @keyframes w-signature-in{from{opacity:0;filter:blur(1.5px)}to{opacity:1;filter:blur(0)}}
 @media(max-width:700px){.w-final-signature{font-size:clamp(35px,10vw,54px);top:32%}}
 @media(prefers-reduced-motion:reduce){.w-final-signature{animation:none}}
+
+/* Welcome before the invitation, independent of WebGL. */
+.w-interface[hidden]{display:none}
+.w-gate{position:absolute;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden;text-align:center;background:radial-gradient(ellipse at 46% 43%,#162923 0%,#101e1e 52%,#0c1219 100%);color:#f8f3e9;padding:24px;touch-action:pan-y}
+.w-gate-content{position:relative;z-index:1;width:min(100%,650px);display:flex;flex-direction:column;align-items:center;gap:0}
+.w-gate-star{font-size:38px;color:#d9d5b7;text-shadow:0 0 25px #e5d8a77a;animation:w-gate-glow 3s ease-in-out infinite;margin-bottom:16px}
+.w-gate h1{font:500 clamp(43px,7vw,76px)/1 'Cormorant Garamond',Georgia,serif;margin:0 0 14px;letter-spacing:.015em}
+.w-gate-sub{font-size:clamp(10px,1.5vw,16px);line-height:1.7;text-transform:uppercase;letter-spacing:.15em;color:#c8bfae;margin:0 0 33px}
+.w-gate-track{height:2px;background:#e8d6b52b;width:min(325px,80%);overflow:hidden}
+.w-gate-track span{display:block;height:100%;background:linear-gradient(90deg,#e5c4a2,#f8f0d9);transition:width .45s ease}
+.w-gate-percent{font-size:15px;letter-spacing:.11em;color:#e7c6a2;margin:14px 0 28px}
+.w-gate .w-gate-enter{border:1px solid #d6cfb375;border-radius:999px;min-height:56px;padding:12px 34px;font-size:16px;font-weight:600;background:#f5e5bd0a}
+.w-gate .w-gate-enter:disabled{opacity:.35;cursor:wait}
+.w-gate-advice{font-size:12px;color:#e5d6b9;max-width:340px;line-height:1.5;margin:15px 0 0}
+.w-gate-advice:empty{display:none}
+.w-gate .w-gate-simple{font-size:12px;text-decoration:underline;text-underline-offset:4px;color:#c5c1ac;margin-top:15px;padding:8px}
+.w-gate-stars{position:absolute;inset:0;pointer-events:none}
+.w-gate-stars i{position:absolute;left:var(--x);top:var(--y);width:3px;height:3px;border-radius:50%;background:#e7d8b7;box-shadow:0 0 5px #f6e5c0;opacity:.35;animation:w-gate-glow 5s var(--delay) ease-in-out infinite}
+@keyframes w-gate-glow{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:.9;transform:translateY(-7px)}}
+.w-performance{position:absolute;z-index:8;right:clamp(12px,4vw,52px);top:92px;width:min(340px,calc(100% - 24px));padding:12px 15px;border:1px solid #d8c9a766;border-radius:14px;background:#172821ee;box-shadow:0 8px 26px #10181055;font-size:12px}
+.w-performance p{margin:0 0 8px;line-height:1.5}
+.w-performance button{font-size:11px;text-decoration:underline;padding:8px 6px}
+.w-dialog{inset:auto clamp(20px,3.5vw,55px) clamp(24px,5vh,55px) auto;margin:0;width:min(390px,calc(100% - 36px));background:linear-gradient(145deg,#262018a8,#19251cbf);backdrop-filter:blur(12px) saturate(120%);border:1px solid #e5d5b35c;border-radius:19px;color:#fff5e5;box-shadow:0 12px 38px #17201650;animation:w-card-in .25s ease-out;color-scheme:dark}
+.w-dialog::backdrop{background:#0b171522}
+.w-dialog h2{font-weight:600;margin-bottom:9px;color:#fff8ed;font-size:36px}
+.w-dialog .w-note,.w-dialog .w-demo{color:#e3d8c3}
+.w-dialog .w-events{border:0;position:relative;padding-left:0;margin:16px 0}
+.w-dialog .w-events div{position:relative;border:0;gap:16px;padding:9px 0 9px 23px}
+.w-dialog .w-events div::before{content:'';position:absolute;width:7px;height:7px;background:#f0d6a3;border-radius:50%;left:2px;top:50%;transform:translateY(-50%);box-shadow:0 0 10px #e6cb9855}
+.w-dialog .w-events div:not(:last-child)::after{content:'';position:absolute;left:5px;top:calc(50% + 7px);height:calc(100% - 14px);border-left:1px dotted #d8c4a08c}
+.w-dialog .w-events time{font-size:26px;color:#f1d9ad;min-width:52px}
+.w-dialog .w-events span{font-size:13px;color:#fff7e9}
+.w-dialog .w-return{border:1px solid #e9d7b354!important;border-radius:999px;background:#e8d4a711;color:#f5e1bb!important;padding:9px 12px!important;margin-top:16px}
+.w-dialog .w-return:hover{background:#e8d4a72b}
+.w-dialog .w-details div{border-top-color:#dfc6a141}
+.w-dialog .w-form input:not([type=radio]):not([type=checkbox]){background:#0c181a70;color:#fff8eb;border-color:#e4d5ad70;border-radius:7px}
+.w-dialog .w-error{color:#ffc2ae}.w-dialog .w-link{color:#f2d8a6!important}
+.w-dialog-video{inset:0;margin:auto;width:min(780px,calc(100% - 40px));max-height:90dvh;height:fit-content;background:#17201df0}
+.w-dialog-video .w-memory-video{aspect-ratio:16/9;max-height:60dvh;object-fit:contain}
+.w-dialog-video .w-note{margin:8px 0 0}
+.w-dialog-video::backdrop{background:#101a1670}
+@keyframes w-card-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){
+ .w-gate-content{max-width:420px}.w-gate-sub{max-width:290px;margin-bottom:27px}.w-gate h1{font-size:clamp(42px,10vw,62px)}
+ .w-dialog{inset:auto 14px max(18px,env(safe-area-inset-bottom)) 14px;margin:0;width:auto;max-height:77dvh;border-radius:21px}
+ .w-dialog h2{font-size:33px}.w-dialog-inner{padding:23px 20px 18px}
+ .w-dialog-video{inset:0;margin:auto;width:calc(100% - 28px);max-height:85dvh;height:fit-content}
+ .w-dialog-video .w-dialog-inner{padding:21px 14px 14px}.w-dialog-video .w-memory-video{max-height:55dvh}
+}
+@media(prefers-reduced-motion:reduce){.w-gate-star,.w-gate-stars i,.w-dialog{animation:none}}
+
+.w-reading .w-bottom > :not(.w-progress){visibility:hidden}.w-reading .w-marker{visibility:hidden!important}

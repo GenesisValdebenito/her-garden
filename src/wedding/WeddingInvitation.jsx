@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, Component, Suspense } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
+import { Canvas, useThree, useFrame } from '@react-three/fiber'
+import { useProgress } from '@react-three/drei'
 import * as THREE from 'three'
 import World from '../World'
 import { setAmbience } from '../audio/ambience'
@@ -18,7 +19,21 @@ class GardenBoundary extends Component {
 }
 const poster = key => `${import.meta.env.BASE_URL}wedding/posters/${key}.webp`
 
-function GardenContext({onError}) {
+function GardenContext({onError, ready, onSlow}) {
+  const sample=useRef({start:0,frames:0,slow:0,warm:0})
+  useFrame(()=>{
+    const now=performance.now(),s=sample.current
+    if(!ready||document.hidden){s.start=0;s.frames=0;s.slow=0;s.warm=0;return}
+    if(!s.warm){s.warm=now;return}
+    if(now-s.warm<1500)return
+    if(!s.start){s.start=now;s.frames=0;return}
+    s.frames++
+    if(now-s.start>=3500){
+      s.slow=s.frames*1000/(now-s.start)<22?s.slow+1:0
+      if(s.slow>=2)onSlow()
+      s.start=now;s.frames=0
+    }
+  })
   const gl=useThree(state=>state.gl)
   useEffect(()=>{
     const canvas=gl.domElement
@@ -27,6 +42,24 @@ function GardenContext({onError}) {
     return ()=>canvas.removeEventListener('webglcontextlost',lost)
   },[gl,onError])
   return null
+}
+
+function WelcomeGate({ready,simple,posterReady,failed,slow,onSimple,onEnter}){
+  const {progress,total}=useProgress()
+  const complete=simple?posterReady:ready
+  const value=complete?100:simple?35:Math.min(90,25+Math.round((total?progress:0)*.65))
+  return <section className="w-gate" aria-label="Bienvenida" aria-busy={!complete}>
+    <div className="w-gate-stars" aria-hidden="true">{Array.from({length:15},(_,i)=><i key={i} style={{'--x':(i*37+9)%100+'%','--y':(i*23+7)%100+'%','--delay':-(i%7)+'s'}}/>)}</div>
+    <div className="w-gate-content">
+      <span className="w-gate-star" aria-hidden="true">✦</span>
+      <h1>Elías &amp; Génesis</h1>
+      <p className="w-gate-sub">{simple?'Preparando la vista simple':'Preparando el sendero'} · 22 de enero de 2027</p>
+      <div className="w-gate-track" role="progressbar" aria-label="Carga de la invitación" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}><span style={{width:value+'%'}}/></div>
+      <p className="w-gate-percent" aria-live="polite">{value}%</p>
+      <button className="w-gate-enter" onClick={onEnter} disabled={!complete}>Entrar al jardín</button>
+      {failed?<p className="w-gate-advice" role="status">El jardín 3D no está disponible. Puedes recorrerlo en vista simple.</p>:!simple&&<><p className="w-gate-advice" role="status">{slow?'Tu dispositivo podría tener dificultades con el jardín 3D. Te recomendamos la vista simple.':''}</p><button className="w-gate-simple" onClick={onSimple}>Usar vista simple</button></>}
+    </div>
+  </section>
 }
 
 function GardenLoading(){
@@ -84,9 +117,22 @@ function RSVP(){
   </form>
 }
 function Memory({stop}){
-  return stop.video
-    ? <video className="w-memory-video" controls playsInline preload="metadata" src={stop.video}/>
-    : <div className="w-memory-empty"><span className="w-orb miniature"><Glyph type="video"/></span><p>Este recuerdo está reservado para nuestro video.</p><small>El video se añadirá en la próxima versión.</small></div>
+  const video=useRef(null)
+  const [blocked,setBlocked]=useState(false)
+  const [unavailable,setUnavailable]=useState(false)
+  useEffect(()=>{
+    const el=video.current
+    if(!el)return
+    let mounted=true
+    el.play().catch(()=>{if(!mounted)return;el.muted=true;return el.play().catch(()=>{if(mounted)setBlocked(true)})})
+    return ()=>{mounted=false;el.pause()}
+  },[stop])
+  return stop.video&&!unavailable
+    ? <div className="w-memory-player"><video ref={video} className="w-memory-video" controls autoPlay playsInline preload="auto" poster={poster(stop.key)} onPlay={()=>setBlocked(false)} onError={()=>setUnavailable(true)}>
+      <source src={stop.video} type="video/mp4"/>{stop.webm&&<source src={stop.webm} type="video/webm"/>}
+      Tu navegador no puede reproducir este video.
+      </video>{blocked&&<button className="w-return" onClick={()=>video.current?.play().catch(()=>{})}>Reproducir video</button>}{stop.videoDemo&&<p className="w-note">Video de prueba del jardín · recuerdo definitivo pendiente.</p>}</div>
+    : <div className="w-memory-empty"><p>Este recuerdo está reservado para nuestro video.</p><small>{unavailable?'No se pudo reproducir el video.':'El video se añadirá en la invitación definitiva.'}</small></div>
 }
 function StopDialog({index,onClose}){
   const ref=useRef(null),stop=STOPS[index]
@@ -94,7 +140,7 @@ function StopDialog({index,onClose}){
     let el=ref.current; el.showModal()
     return ()=>{if(el.open)el.close()}
   },[])
-  return <dialog className="w-dialog" ref={ref} onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
+  return <dialog aria-label={stop.title} className={'w-dialog'+(stop.icon==='video'?' w-dialog-video':'')} ref={ref} onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
     <div className="w-dialog-inner">
       <button className="w-close" aria-label="Cerrar recuerdo" onClick={onClose}><Glyph type="close"/></button>
       <h2>{stop.title}</h2>
@@ -111,6 +157,10 @@ function StopDialog({index,onClose}){
 export default function WeddingInvitation(){
   const [chapter,setChapter]=useState(initial), [near,setNear]=useState(true)
   const [ready,setReady]=useState(false), [simple,setSimple]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [entered,setEntered]=useState(false), [posterReady,setPosterReady]=useState(false)
+  const [slow,setSlow]=useState(()=>Boolean((navigator.deviceMemory && navigator.deviceMemory<=2)||(navigator.hardwareConcurrency && navigator.hardwareConcurrency<=2)))
+  const [dismissed,setDismissed]=useState(false)
+  const onSlow=useCallback(()=>setSlow(true),[])
   const [failed,setFailed]=useState(false), [sound,setSound]=useState(false), [dialog,setDialog]=useState(null)
   const [phase,setPhase]=useState(initial===0?'welcome':'walk')
   const [holding,setHolding]=useState(0), [exploring,setExploring]=useState(false)
@@ -140,9 +190,25 @@ export default function WeddingInvitation(){
   },[onArrive,onPhase])
   const toggleMode=()=>{
     cancelHold()
-    if(simple){setFailed(false);setReady(false);setSimple(false)}
+    if(simple){setFailed(false);setReady(false);setSimple(false);setDismissed(false)}
     else{const s=trail.current;s.p=s.target=STOPS[s.arrived].p;s.inTransit=false;onArrive(s.arrived);if(s.phase==='entering')onPhase('walk');if(s.phase==='outro')onPhase('ended');setReady(false);setSimple(true)}
   }
+  useEffect(()=>{
+    if(simple)return
+    try{
+      const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl2')
+      if(!gl){onError();return}
+      gl.getExtension('WEBGL_lose_context')?.loseContext()
+    }catch{onError()}
+  },[simple,onError])
+  useEffect(()=>{
+    const image=new Image()
+    const done=()=>setPosterReady(true)
+    image.onload=done;image.onerror=done
+    image.src=poster(initial===0?'panorama-dia':STOPS[initial].key)
+    return ()=>{image.onload=image.onerror=null}
+  },[])
+  useEffect(()=>{setAmbience(sound&&!(dialog!==null&&STOPS[dialog].icon==='video'))},[sound,dialog])
   useEffect(()=>{
     if(ready||simple)return
     const timeout=setTimeout(onError,25000)
@@ -155,9 +221,9 @@ export default function WeddingInvitation(){
   },[ready,simple])
   useEffect(()=>{document.documentElement.removeAttribute('data-wedding-boot')},[])
   const begin=useCallback(()=>{
-    if(!ready&&!simple)return
+    if(!entered||(!ready&&!simple))return
     if(trail.current.phase==='welcome'){focus();onPhase(simple?'walk':'entering');setCoach(true)}
-  },[ready,simple,onPhase,focus])
+  },[entered,ready,simple,onPhase,focus])
   const finalView=useCallback(()=>{
     cancelHold();focus();onPhase(simple?'ended':'outro')
   },[cancelHold,focus,onPhase,simple])
@@ -166,7 +232,7 @@ export default function WeddingInvitation(){
   },[focus,onPhase,simple])
   const move=useCallback((direction,amount,whole=false)=>{
     const s=trail.current
-    if(dialog!==null||(!ready&&!simple))return false
+    if(!entered||dialog!==null||(!ready&&!simple))return false
     if(s.phase==='welcome'){if(direction>0)begin();return false}
     if(s.phase==='ended'){if(direction<0)returnToEnd();return false}
     if(s.phase!=='walk'||performance.now()<s.holdUntil&&!whole)return false
@@ -180,7 +246,7 @@ export default function WeddingInvitation(){
     moveTrail(s,direction,amount,whole)
     setNear(false);setAtStart(false);setAtEnd(false)
     return true
-  },[dialog,ready,simple,begin,returnToEnd,onArrive,focus])
+  },[entered,dialog,ready,simple,begin,returnToEnd,onArrive,focus])
   const moveRef=useRef(move);moveRef.current=move
   const startHold=(event,direction)=>{
     if(event.pointerType!=='touch'&&event.pointerType!=='pen')return
@@ -218,21 +284,21 @@ export default function WeddingInvitation(){
   },[cancelHold])
   useEffect(()=>{
     const key=e=>{
-      if(dialog!==null||e.target.closest('input, textarea, select, button, video'))return
+      if(!entered||dialog!==null||e.target.closest('input, textarea, select, button, video'))return
       if(['ArrowDown','ArrowUp',' '].includes(e.key)){e.preventDefault();if(!e.repeat)move(e.key==='ArrowUp'?-1:1,LAST,true)}
       if(['ArrowLeft','ArrowRight'].includes(e.key)&&trail.current.phase==='walk'&&!simple){e.preventDefault();trail.current.yaw+=(e.key==='ArrowLeft'?1:-1)*.25;trail.current.exploring=true;setExploring(true)}
       if(e.key==='Home'){e.preventDefault();focus()}
     }
     window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)
-  },[move,dialog,simple,focus])
+  },[entered,move,dialog,simple,focus])
   const stop=STOPS[chapter], active=ready||simple, walking=phase==='walk'
   const overview=phase==='welcome'?'panorama-dia':phase==='ended'?'panorama-noche':null
   const control=e=>e.target.closest('button, input, video, dialog, a, label')
   const endDrag=()=>{drag.current=null}
   const openMemory=()=>{cancelHold();setDialog(chapter);focus()}
   const closeMemory=()=>{const final=dialog===STOPS.length-1;setDialog(null);if(final)finalView()}
-  return <main className={'w-invite w-chapter-'+chapter+(simple?' w-simple':'')+' w-phase-'+phase} onWheel={wheelMove}
-    onPointerDown={e=>{if(!simple&&walking&&!control(e)&&e.isPrimary&&(e.pointerType!=='mouse'||e.button===0)){drag.current={x:e.clientX,y:e.clientY,id:e.pointerId};try{e.target.setPointerCapture?.(e.pointerId)}catch{}}}}
+  return <main className={'w-invite w-chapter-'+chapter+(simple?' w-simple':'')+' w-phase-'+phase+(dialog!==null?' w-reading':'')} onWheel={wheelMove}
+    onPointerDown={e=>{if(entered&&!simple&&walking&&!control(e)&&e.isPrimary&&(e.pointerType!=='mouse'||e.button===0)){drag.current={x:e.clientX,y:e.clientY,id:e.pointerId};try{e.target.setPointerCapture?.(e.pointerId)}catch{}}}}
     onPointerMove={e=>{
       if(drag.current?.id!==e.pointerId)return
       const d=drag.current,s=trail.current
@@ -245,13 +311,15 @@ export default function WeddingInvitation(){
         {STOPS.slice(Math.max(0,chapter-1),chapter+1).map(s=><img key={s.key} data-stop={s.key} className={'w-poster'+(s.key===stop.key?' active':'')} src={poster(s.key)} alt="" draggable="false" fetchPriority={s.key===stop.key?'high':'low'}/>)}
         {overview&&<img key={overview} className="w-poster active w-panorama" src={poster(overview)} alt="" draggable="false" fetchPriority="high"/>}
       </div>
-      {!simple&&!failed&&<div className={'w-live'+(ready?' is-ready':'')}><GardenBoundary onError={onError}><Canvas dpr={[1,quality==='high'?1.5:1]} gl={{antialias:false,powerPreference:'high-performance',toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.05}} camera={{fov:55,near:.05,far:2000,position:[26,46,118]}} shadows><GardenContext onError={onError}/><Suspense fallback={null}><World quality={quality} wedding chapter={chapter} trail={trail} marker={marker} onArrive={onArrive} onReady={onReady} onPhase={onPhase}/></Suspense></Canvas></GardenBoundary></div>}
+      {!simple&&!failed&&<div className={'w-live'+(ready?' is-ready':'')}><GardenBoundary onError={onError}><Canvas dpr={[1,quality==='high'?1.5:1]} gl={{antialias:false,powerPreference:'high-performance',toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.05}} camera={{fov:55,near:.05,far:2000,position:[26,46,118]}} shadows><GardenContext onError={onError} ready={ready} onSlow={onSlow}/><Suspense fallback={null}><World quality={quality} wedding chapter={chapter} trail={trail} marker={marker} onArrive={onArrive} onReady={onReady} onPhase={onPhase}/></Suspense></Canvas></GardenBoundary></div>}
     </div>
     <div className="w-shade" aria-hidden="true"/>
+    <div className="w-interface" hidden={!entered}>
     <header className="w-top"><div className="w-names"><h1>Elías <i>&</i> Génesis</h1><p>22 de enero de 2027</p></div>
-      <div className="w-top-actions"><button aria-label={sound?'Silenciar jardín':'Activar sonido'} onClick={()=>{setAmbience(!sound);setSound(!sound)}} aria-pressed={sound}><Glyph type={sound?'sound':'mute'}/></button><button onClick={toggleMode} aria-pressed={simple}>{failed?'Reintentar jardín 3D':simple?'Activar jardín 3D':'Vista con foto'}</button></div>
+      <div className="w-top-actions"><button aria-label={sound?'Silenciar jardín':'Activar sonido'} onClick={()=>setSound(!sound)} aria-pressed={sound}><Glyph type={sound?'sound':'mute'}/></button><button onClick={toggleMode} aria-pressed={simple}>{failed?'Reintentar jardín 3D':simple?'Activar jardín 3D':'Vista simple'}</button></div>
     </header>
-    {!ready&&!simple&&<GardenLoading/>}
+    {entered&&slow&&!simple&&!dismissed&&<aside className="w-performance" role="status"><p>¿El jardín va lento? Te recomendamos la vista simple.</p><button onClick={toggleMode}>Usar vista simple</button><button onClick={()=>setDismissed(true)} aria-label="Seguir en 3D">Continuar en 3D</button></aside>}
+    {entered&&!ready&&!simple&&<GardenLoading/>}
     {active&&walking&&near&&chapter===STOPS.length-1&&!exploring&&<div className="w-final-signature" aria-hidden="true">Elías &amp; Génesis</div>}
     {!simple&&walking&&<div className={'w-marker'+(!ready?' w-marker-loading':'')} ref={marker} style={{visibility:'hidden'}}><button key={chapter} className="w-orb" aria-label={stop.action+': '+stop.title} tabIndex={near&&ready?0:-1} onClick={openMemory}><Glyph type={stop.icon}/><span className="w-orb-glint"/><span className="w-orb-spark one"/><span className="w-orb-spark two"/></button></div>}
     {active&&phase==='welcome'&&<div className="w-overview-card">
@@ -274,6 +342,8 @@ export default function WeddingInvitation(){
     </footer>}
     {active&&phase==='ended'&&<div className="w-overview-card w-end-card"><p>Gracias por recorrer nuestro jardín</p><h2>Elías &amp; Génesis</h2><button className="w-primary" onClick={returnToEnd}><Glyph type="back"/> Volver al sendero</button></div>}
     <span className="w-visually-hidden" aria-live="polite">{near?stop.title:''}</span>
+    </div>
+    {!entered&&<WelcomeGate ready={ready} simple={simple} posterReady={posterReady} failed={failed} slow={slow} onSimple={toggleMode} onEnter={()=>setEntered(true)}/>}
     {dialog!==null&&<StopDialog index={dialog} onClose={closeMemory}/>}
   </main>
 }

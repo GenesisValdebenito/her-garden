@@ -86,3 +86,8 @@ La confirmación de asistencia es exclusivamente una demostración en memoria,
 sin envío ni persistencia de datos. Los horarios se basan en el borrador de la
 boda; las direcciones, fotografías, asignaciones e integración con Boda-EyG
 quedan pendientes. Se conserva el crédito original de Her Garden.
+
+### Videos de la invitación de prueba
+Configura `VITE_WEDDING_VIDEO_INICIO` y `VITE_WEDDING_VIDEO_HISTORIA` en `.env.local` con las rutas o URLs autorizadas de cada video. Vuelve a iniciar Vite después de cambiar variables. El reproductor intenta iniciar automáticamente y permite reproducción manual si el navegador la restringe.
+
+Para probar con un clip temporal local, coloca los archivos `recuerdo-demo.mp4` y opcionalmente `recuerdo-demo.webm` en `public/wedding/video/` y define `VITE_WEDDING_DEMO=true` en `.env.local`. No publiques videos personales sin autorización.
