@@ -68,13 +68,10 @@ Arrastrar el jardín permite mirar a los lados y hacia atrás. Cada llegada
 detiene el desplazamiento y centra la burbuja; Enfocar recuerdo restablece la
 orientación. El recorrido comienza desde una vista aérea y vuelve a ella
 cuando se cierra el recuerdo final o se pulsa Vista final.
-La foto inicial del jardín aparece desde el HTML; una flor SVG indica la carga
-mientras se prepara WebGL. Tras dos fotogramas renderizados, el jardín 3D aparece
-con una transición suave. La opción **Vista con foto** conserva los recuerdos y
-el recorrido sin WebGL: las capturas reales de cada parada se encuentran en
-`public/wedding/posters/`. La vista fotográfica se selecciona automáticamente
-si se solicita movimiento reducido, falla WebGL, se pierde su contexto o no
-carga en 25 segundos; el botón permite volver a intentar el jardín 3D.
+La pantalla de carga se muestra mientras se prepara WebGL y desaparece
+automáticamente después de los primeros fotogramas del jardín 3D. No existen
+modos fotográficos alternativos ni selectores de vista. Si falla WebGL o se
+excede el tiempo de carga, aparece un aviso con la opción de reintentar.
 No requiere vídeo ni audio para cargar. Sin una primera conexión no se garantiza
 la apertura offline de toda la aplicación. El sonido ambiental es opcional.
 

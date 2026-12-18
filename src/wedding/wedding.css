@@ -26,12 +26,9 @@
 .w-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .w-invite{--ivory:#fff8e8;--ink:#302d25;position:fixed;inset:0;isolation:isolate;color:var(--ivory);background:#40503d;font-family:Manrope,system-ui,sans-serif;overflow:hidden;touch-action:none}
 .w-scene,.w-shade{position:absolute;inset:0;z-index:-2}
-.w-scene{background:url(/wedding/posters/panorama-dia.webp) center/cover no-repeat,var(--w-garden-placeholder) center/cover no-repeat,#253b2c}
-.w-poster-stack,.w-poster,.w-live{position:absolute;inset:0;width:100%;height:100%}
-.w-poster{display:block;object-fit:cover;object-position:center;opacity:1}
-.w-poster.active{animation:w-poster-in .65s ease}
-@keyframes w-poster-in{from{opacity:0}to{opacity:1}}
-.w-live{opacity:0;transition:opacity .8s ease;pointer-events:none}
+.w-scene{background:#14241e}
+.w-live{position:absolute;inset:0;width:100%;height:100%}
+.w-live{opacity:0;pointer-events:none}
 .w-live.is-ready{opacity:1}
 .w-marker-loading{opacity:0;pointer-events:none!important}
 .w-marker-loading button{pointer-events:none!important}
@@ -73,14 +70,6 @@
 .w-progress{display:flex;gap:5px}
 .w-progress span{width:18px;height:2px;border-radius:2px;background:#f8f1d455}
 .w-progress span.seen{background:#f8df9d;box-shadow:0 0 6px #f8df9d88}
-.w-loading{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;width:min(265px,calc(100% - 48px));padding:18px 16px 20px;border-radius:18px;border:1px solid #f4e5c67a;background:#172c23d9;color:#fff5dc;box-shadow:0 12px 34px #14241d45;backdrop-filter:blur(8px);text-align:center;font:500 24px/1.08 'Cormorant Garamond',Georgia,serif;pointer-events:none}
-.w-loading svg{width:64px;height:64px;color:#ecd9aa}
-.w-grow-stem{stroke-dasharray:100;stroke-dashoffset:100;animation:w-grow-stem 3s ease-in-out infinite}
-.w-grow-flower{transform-origin:32px 22px;animation:w-grow-flower 3s ease-in-out infinite}
-.w-grow-spark{animation:w-grow-spark 3s ease-in-out infinite}
-@keyframes w-grow-stem{0%,8%{stroke-dashoffset:100;opacity:1}45%,82%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
-@keyframes w-grow-flower{0%,25%{transform:scale(.1);opacity:0}55%,82%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:0}}
-@keyframes w-grow-spark{0%,45%,100%{opacity:0}65%,80%{opacity:1}}
 
 .w-dialog{position:fixed;inset:auto 0 0;margin:0 auto 24px;width:min(460px,calc(100% - 28px));max-height:min(82dvh,740px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0;border:1px solid #d3c29b;border-radius:20px;background:#faf4e7;color:var(--ink);box-shadow:0 12px 60px #15251b99}
 .w-dialog::backdrop{background:#101e1540}
@@ -95,8 +84,8 @@
 .w-memory-empty small{font-size:12px;color:#665b48}
 .w-memory-video{display:block;width:100%;max-height:55dvh;border-radius:10px;background:#18261a}
 
-@media(max-width:700px){.w-scene{background-position:68% center,68% center}.w-poster{object-position:68% center}.w-poster[data-stop=eventos],.w-poster[data-stop=detalles],.w-poster[data-stop=final]{object-position:50% center}.w-poster[data-stop=confirmar]{object-position:38% center}.w-top{padding:16px 14px}.w-names h1{font-size:31px}.w-names p{font-size:10px}.w-top-actions button{padding:6px 9px;font-size:10px;min-height:38px}.w-top-actions button:first-child{width:38px}.w-bottom{gap:8px;padding-bottom:max(15px,env(safe-area-inset-bottom))}.w-discovery{max-width:335px}.w-discovery-button{padding:9px 12px}.w-discovery-button strong{font-size:21px}.w-desktop-hint{display:none}.w-mobile-hint{display:inline}.w-dialog{margin-bottom:max(12px,env(safe-area-inset-bottom));max-height:78dvh}.w-dialog-inner{padding:24px 20px 18px}.w-dialog h2{font-size:32px}}
-@media(prefers-reduced-motion:reduce){.w-orb,.w-discovery,.w-poster,.w-live,.w-grow-stem,.w-grow-flower,.w-grow-spark{animation:none;transition:none}.w-grow-stem{stroke-dashoffset:0}}
+@media(max-width:700px){.w-top{padding:16px 14px}.w-names h1{font-size:31px}.w-names p{font-size:10px}.w-top-actions button{padding:6px 9px;font-size:10px;min-height:38px}.w-top-actions button:first-child{width:38px}.w-bottom{gap:8px;padding-bottom:max(15px,env(safe-area-inset-bottom))}.w-discovery{max-width:335px}.w-discovery-button{padding:9px 12px}.w-discovery-button strong{font-size:21px}.w-desktop-hint{display:none}.w-mobile-hint{display:inline}.w-dialog{margin-bottom:max(12px,env(safe-area-inset-bottom));max-height:78dvh}.w-dialog-inner{padding:24px 20px 18px}.w-dialog h2{font-size:32px}}
+@media(prefers-reduced-motion:reduce){.w-orb,.w-discovery,.w-live{animation:none;transition:none}}
 
 /* Cinematic entrance, walking controls and a discrete focus aid. */
 .w-overview-card{position:absolute;bottom:max(10%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 32px));text-align:center;text-shadow:0 2px 18px #101b15e6;pointer-events:none}
@@ -131,7 +120,6 @@
 }
 @media(prefers-reduced-motion:reduce){.w-walk.w-prompt::after,.w-start-guide svg,.w-coach svg{animation:none}}
 
-.w-poster.w-panorama{object-position:center}
 
 .w-final-signature{position:absolute;left:50%;top:31%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 32px);z-index:1;color:#ffedc0;font:400 clamp(38px,6vw,70px)/1.1 'Great Vibes',Georgia,serif;white-space:nowrap;text-align:center;text-shadow:0 0 7px #ffd88f66,0 2px 5px #191827;pointer-events:none;animation:w-signature-in 1.15s ease both}
 @keyframes w-signature-in{from{opacity:0;filter:blur(1.5px)}to{opacity:1;filter:blur(0)}}
@@ -149,16 +137,12 @@
 .w-gate-track span{display:block;height:100%;background:linear-gradient(90deg,#e5c4a2,#f8f0d9);transition:width .45s ease}
 .w-gate-percent{font-size:15px;letter-spacing:.11em;color:#e7c6a2;margin:14px 0 28px}
 .w-gate .w-gate-enter{border:1px solid #d6cfb375;border-radius:999px;min-height:56px;padding:12px 34px;font-size:16px;font-weight:600;background:#f5e5bd0a}
-.w-gate .w-gate-enter:disabled{opacity:.35;cursor:wait}
+.w-gate .w-gate-enter{margin-top:22px}
 .w-gate-advice{font-size:12px;color:#e5d6b9;max-width:340px;line-height:1.5;margin:15px 0 0}
 .w-gate-advice:empty{display:none}
-.w-gate .w-gate-simple{font-size:12px;text-decoration:underline;text-underline-offset:4px;color:#c5c1ac;margin-top:15px;padding:8px}
 .w-gate-stars{position:absolute;inset:0;pointer-events:none}
 .w-gate-stars i{position:absolute;left:var(--x);top:var(--y);width:3px;height:3px;border-radius:50%;background:#e7d8b7;box-shadow:0 0 5px #f6e5c0;opacity:.35;animation:w-gate-glow 5s var(--delay) ease-in-out infinite}
 @keyframes w-gate-glow{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:.9;transform:translateY(-7px)}}
-.w-performance{position:absolute;z-index:8;right:clamp(12px,4vw,52px);top:92px;width:min(340px,calc(100% - 24px));padding:12px 15px;border:1px solid #d8c9a766;border-radius:14px;background:#172821ee;box-shadow:0 8px 26px #10181055;font-size:12px}
-.w-performance p{margin:0 0 8px;line-height:1.5}
-.w-performance button{font-size:11px;text-decoration:underline;padding:8px 6px}
 .w-dialog{inset:auto clamp(20px,3.5vw,55px) clamp(24px,5vh,55px) auto;margin:0;width:min(390px,calc(100% - 36px));background:linear-gradient(145deg,#26201852,#19251c70);backdrop-filter:blur(7px) saturate(115%);-webkit-backdrop-filter:blur(7px) saturate(115%);border:1px solid #e5d5b35c;border-radius:19px;color:#fff5e5;box-shadow:0 12px 38px #17201650;animation:w-card-in .25s ease-out;color-scheme:dark}
 .w-dialog::backdrop{background:#0b17150c}
 .w-dialog h2{font-weight:600;margin-bottom:9px;color:#fff8ed;font-size:36px}
