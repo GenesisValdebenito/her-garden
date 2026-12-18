@@ -1,24 +1,35 @@
-import { useCallback, useEffect, useRef, useState, Component } from 'react'
+import { useCallback, useEffect, useRef, useState, Component, Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
 import * as THREE from 'three'
-import { Suspense } from 'react'
 import World from '../World'
 import { setAmbience } from '../audio/ambience'
+import { STOPS, LAST, nextStop } from './trail'
 import './wedding.css'
 
-const chapters = ['Portada','Nuestra historia','El gran día','Detalles','Confirmar','Bajo las estrellas']
 const events = [['Ceremonia civil','10:00'],['Ceremonia religiosa','15:15'],['Recepción','17:20']]
 const query = new URLSearchParams(location.search)
-const chapterKeys = ['inicio','historia','eventos','detalles','confirmar','final']
 const quality = ['low','medium','high'].includes(query.get('q')) ? query.get('q') : window.innerWidth < 700 ? 'low' : 'medium'
-
+const initial = Math.max(0, STOPS.findIndex(s=>s.key===query.get('seccion')))
 class GardenBoundary extends Component {
   state = {failed:false}
   static getDerivedStateFromError(){return {failed:true}}
   componentDidCatch(){this.props.onError()}
   render(){return this.state.failed ? null : this.props.children}
 }
-function Arrow({back=false}) { return <span aria-hidden="true" className={back?'w-arrow backward':'w-arrow'}>→</span> }
+function Glyph({type}) {
+  const paths = {
+    video:<><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></>,
+    calendar:<><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-12 5h2m4 0h2"/></>,
+    flower:<><path d="M12 12c-8-1-7-8-3-8 2 0 3 2 3 4 0-6 7-5 7-1 0 2-2 4-7 5 8 1 7 8 3 8-2 0-3-2-3-4 0 6-7 5-7 1 0-2 2-4 7-5Z"/><circle cx="12" cy="12" r="2"/></>,
+    letter:<><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></>,
+    star:<path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z"/>,
+    sound:<><path d="M4 9h4l5-4v14l-5-4H4zM16 9c2 2 2 4 0 6m2-9c4 4 4 8 0 12"/></>,
+    mute:<><path d="M4 9h4l5-4v14l-5-4H4zM17 10l4 4m0-4-4 4"/></>,
+    arrow:<path d="M4 12h15m-6-6 6 6-6 6"/>,
+    close:<path d="m6 6 12 12M18 6 6 18"/>,
+  }
+  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">{paths[type]}</svg>
+}
 function RSVP(){
   const [name,setName]=useState('')
   const [choice,setChoice]=useState('yes')
@@ -42,45 +53,78 @@ function RSVP(){
     <small className="w-demo">Demostración local · no envía datos.</small>
   </form>
 }
-export default function WeddingInvitation(){
-  const [chapter,setChapter]=useState(()=>Math.max(0,chapterKeys.indexOf(query.get('seccion'))))
-  const [ready,setReady]=useState(false)
-  const [simple,setSimple]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [failed,setFailed]=useState(false)
-  const [sound,setSound]=useState(false)
-  const [menu,setMenu]=useState(false)
-  const panel=useRef(null), lastWheel=useRef(0), touch=useRef(null)
-  const navigate=useCallback((to)=>{setChapter(i=>Math.max(0,Math.min(chapters.length-1,typeof to==='function'?to(i):to)));setMenu(false)},[])
-  useEffect(()=>{document.title='Elías & Génesis · 22 de enero de 2027';document.documentElement.lang='es';return()=>setAmbience(false)},[])
-  useEffect(()=>{if(panel.current) panel.current.scrollTop=0},[chapter])
+function Memory({stop}){
+  return stop.video
+    ? <video className="w-memory-video" controls playsInline preload="metadata" src={stop.video}/>
+    : <div className="w-memory-empty"><span className="w-orb miniature"><Glyph type="video"/></span><p>Este recuerdo está reservado para nuestro video.</p><small>El video se añadirá en la próxima versión.</small></div>
+}
+function StopDialog({index,onClose}){
+  const ref=useRef(null),stop=STOPS[index]
   useEffect(()=>{
-    const key=e=>{if(e.target.closest('input, textarea, select, button'))return;if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();navigate(i=>i+1)}if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();navigate(i=>i-1)}}
-    window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)
-  },[navigate])
-  const onWheel=e=>{if(simple || menu || e.target.closest('.w-card, .w-top, .w-bottom'))return;if(Math.abs(e.deltaY)<18||Date.now()-lastWheel.current<950)return;lastWheel.current=Date.now();navigate(i=>i+Math.sign(e.deltaY))}
+    let el=ref.current; el.showModal()
+    return ()=>{if(el.open)el.close()}
+  },[])
+  return <dialog className="w-dialog" ref={ref} onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
+    <div className="w-dialog-inner">
+      <button className="w-close" aria-label="Cerrar recuerdo" onClick={onClose}><Glyph type="close"/></button>
+      <h2>{stop.title}</h2>
+      {stop.icon==='video'&&<Memory stop={stop}/>}
+      {index===2&&<><p className="w-note">Viernes, 22 de enero de 2027</p><div className="w-events">{events.map(([name,time])=><div key={name}><time>{time}</time><span>{name}</span></div>)}</div><p className="w-note">Las direcciones se añadirán en la invitación definitiva.</p></>}
+      {index===3&&<dl className="w-details"><div><dt>Vestimenta formal</dt><dd>Adultos y niños. Los colores por familia se compartirán en tu invitación personalizada.</dd></div><div><dt>Regalos</dt><dd>Tu presencia es nuestro mejor regalo.</dd></div><div><dt>Transporte y alimentación</dt><dd>Cuéntanos tus necesidades al confirmar.</dd></div></dl>}
+      {index===4&&<RSVP/>}
+      {index===5&&<><p className="w-letter">Todo lo hizo hermoso en su tiempo.</p><p className="w-note">Eclesiastés 3:11</p><p className="w-letter">Con cariño, Elías y Génesis.</p></>}
+      <button className="w-return" onClick={onClose}>Volver al jardín <Glyph type="arrow"/></button>
+    </div>
+  </dialog>
+}
+
+export default function WeddingInvitation(){
+  const [chapter,setChapter]=useState(initial), [near,setNear]=useState(true)
+  const [ready,setReady]=useState(false), [simple,setSimple]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [failed,setFailed]=useState(false), [sound,setSound]=useState(false), [dialog,setDialog]=useState(null)
+  const trail=useRef({p:STOPS[initial].p,target:STOPS[initial].p,arrived:initial,holdUntil:0})
+  const marker=useRef(null), drag=useRef(null)
+  const onArrive=useCallback(i=>{setChapter(i);setNear(true)},[])
   const onReady=useCallback(()=>setReady(true),[])
   const onError=useCallback(()=>{setFailed(true);setSimple(true);setReady(true)},[])
-  return <main className={'w-invite w-chapter-'+chapter+(simple?' w-simple':'')} onWheel={onWheel} onTouchStart={e=>{if(!e.target.closest('.w-card,button,.w-top,.w-bottom'))touch.current=e.touches[0].clientY;else touch.current=null}} onTouchEnd={e=>{if(touch.current===null||simple)return;const d=touch.current-e.changedTouches[0].clientY;touch.current=null;if(Math.abs(d)>65)navigate(i=>i+Math.sign(d))}}>
+  const advance=useCallback((amount,whole=false)=>{
+    if(dialog!==null||(!ready&&!simple))return
+    const s=trail.current, next=nextStop(s.p)
+    if(next===-1||performance.now()<s.holdUntil&&!whole)return
+    if(simple){s.p=s.target=STOPS[next].p;s.arrived=next;onArrive(next);return}
+    s.target=Math.min(STOPS[next].p,s.target+amount)
+    if(s.target-s.p>.00006)setNear(false)
+  },[dialog,ready,simple,onArrive])
+  useEffect(()=>{document.title='Elías & Génesis · 22 de enero de 2027';document.documentElement.lang='es';return()=>setAmbience(false)},[])
+  useEffect(()=>{
+    const key=e=>{if(dialog!==null||e.target.closest('input, textarea, select, button, video'))return;if(['ArrowRight','ArrowDown',' '].includes(e.key)){e.preventDefault();advance(.005)}}
+    window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)
+  },[advance,dialog])
+  const stop=STOPS[chapter]
+  const control=e=>e.target.closest('button, input, video, dialog, a, label')
+  const endDrag=()=>{drag.current=null}
+  return <main className={'w-invite w-chapter-'+chapter+(simple?' w-simple':'')} onWheel={e=>{if(!control(e)&&e.deltaY>0)advance(Math.min(e.deltaMode===1?e.deltaY*18:e.deltaY,180)*.000045)}}
+    onPointerDown={e=>{if(!control(e)&&e.isPrimary){drag.current={y:e.clientY,id:e.pointerId};e.target.setPointerCapture?.(e.pointerId)}}}
+    onPointerMove={e=>{if(drag.current?.id!==e.pointerId)return;const d=e.clientY-drag.current.y;drag.current.y=e.clientY;if(d>0)advance(Math.min(d,80)*.000075)}}
+    onPointerUp={endDrag} onPointerCancel={endDrag}>
     <div className="w-scene" aria-hidden="true">
-      {!simple&&!failed&&<GardenBoundary onError={onError}><Canvas dpr={[1,quality==='high'?1.5:1]} gl={{antialias:false,powerPreference:'high-performance',toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.05}} camera={{fov:55,near:.05,far:2000,position:[26,46,118]}} shadows><Suspense fallback={null}><World quality={quality} wedding chapter={chapter} reduced={simple} onReady={onReady}/></Suspense></Canvas></GardenBoundary>}
+      {!simple&&!failed&&<GardenBoundary onError={onError}><Canvas dpr={[1,quality==='high'?1.5:1]} gl={{antialias:false,powerPreference:'high-performance',toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.05}} camera={{fov:55,near:.05,far:2000,position:[26,46,118]}} shadows><Suspense fallback={null}><World quality={quality} wedding chapter={chapter} trail={trail} marker={marker} onArrive={onArrive} onReady={onReady}/></Suspense></Canvas></GardenBoundary>}
     </div>
     <div className="w-shade" aria-hidden="true"/>
-    <header className="w-top"><button className="w-brand" onClick={()=>navigate(0)} aria-label="Volver al inicio">E <i>&</i> G</button>
-      <div className="w-top-actions"><button onClick={()=>{setAmbience(!sound);setSound(!sound)}} aria-pressed={sound}>{sound?'Sonido activado':'Sonido'}</button><button onClick={()=>{setSimple(s=>!s);setReady(false)}} disabled={failed} aria-pressed={simple}>{simple?'Activar jardín':'Vista sencilla'}</button><button onClick={()=>setMenu(!menu)} aria-expanded={menu}>Menú <span aria-hidden>☰</span></button></div>
-      {menu&&<nav className="w-menu" aria-label="Secciones">{chapters.map((name,i)=><button key={name} aria-current={i===chapter?'step':undefined} onClick={()=>navigate(i)}>{name}</button>)}</nav>}
+    <header className="w-top"><div className="w-names"><h1>Elías <i>&</i> Génesis</h1><p>22 de enero de 2027</p></div>
+      <div className="w-top-actions"><button aria-label={sound?'Silenciar jardín':'Activar sonido'} onClick={()=>{setAmbience(!sound);setSound(!sound)}} aria-pressed={sound}><Glyph type={sound?'sound':'mute'}/></button><button onClick={()=>{if(failed)return;setSimple(s=>!s);setReady(false)}} disabled={failed} aria-pressed={simple}>{simple?'Activar jardín':'Vista sencilla'}</button></div>
     </header>
     {!ready&&!simple&&<div className="w-loading" role="status">Preparando el jardín…</div>}
-    <section className={'w-stage '+(chapter===0?'w-hero':chapter===5?'w-finale':'w-content')} aria-label={chapters[chapter]}>
-      {chapter===0?<div className="w-hero-text"><p className="w-kicker">Nos casamos</p><h1>Elías <i>&</i> Génesis</h1><div className="w-ornament" aria-hidden="true"><span/>✧<span/></div><p className="w-date">22 de enero de 2027</p><p className="w-verse">Una historia escrita por Dios.</p><button className="w-primary" onClick={()=>navigate(1)}>Abrir invitación <Arrow/></button></div>
-      :chapter===5?<div className="w-final-text"><p className="w-kicker">Nos vemos en nuestro gran día</p><h2>Todo lo hizo hermoso<br/>en su tiempo.</h2><p>Eclesiastés 3:11</p><button className="w-primary" onClick={()=>navigate(0)}>Volver al inicio</button></div>
-      :<article key={chapter} className="w-card" ref={panel}>
-        {chapter===1&&<><p className="w-kicker">Nuestra historia</p><h2>Donde florece nuestro amor</h2><div className="w-ornament" aria-hidden><span/>✧<span/></div><p className="w-letter">Con mucha alegría y gratitud a Dios, queremos compartir contigo el comienzo de una nueva etapa de nuestras vidas.</p><p className="w-letter">Nos encantaría que nos acompañaras a celebrar nuestro matrimonio y a ser parte de este recuerdo tan especial.</p><p className="w-signature">Con cariño, Elías y Génesis</p></>}
-        {chapter===2&&<><p className="w-kicker">Viernes, 22 de enero de 2027</p><h2>Nuestro gran día</h2><div className="w-events">{events.map(([name,time])=><div key={name}><time>{time}</time><span>{name}</span></div>)}</div><p className="w-note">Las direcciones y el programa definitivo se incorporarán en la invitación final.</p></>}
-        {chapter===3&&<><h2>Detalles de la celebración</h2><dl className="w-details"><div><dt>Vestimenta formal</dt><dd>Adultos y niños. La asignación de colores por familia se compartirá en la invitación personalizada.</dd></div><div><dt>Regalos</dt><dd>Tu presencia es nuestro mejor regalo. Compartiremos los detalles más adelante.</dd></div><div><dt>Transporte y alimentación</dt><dd>Indícanos tus necesidades al confirmar tu asistencia.</dd></div></dl></>}
-        {chapter===4&&<><h2>Confirma tu asistencia</h2><p className="w-note">Queremos celebrar este día contigo.</p><RSVP/></>}
-      </article>}
-    </section>
-    <footer className="w-bottom"><button className="w-nav-btn" disabled={chapter===0} onClick={()=>navigate(i=>i-1)}><Arrow back/><span>Anterior</span></button><nav className="w-steps" aria-label="Recorrido">{chapters.map((name,i)=><button key={name} title={name} aria-label={name} aria-current={chapter===i?'step':undefined} onClick={()=>navigate(i)}><span/></button>)}</nav><button className="w-nav-btn" disabled={chapter===5} onClick={()=>navigate(i=>i+1)}><span>Siguiente</span><Arrow/></button></footer>
-    <span className="w-visually-hidden" aria-live="polite">{chapters[chapter]}, sección {chapter+1} de {chapters.length}</span>
+    {!simple&&<div className="w-marker" ref={marker} style={{visibility:'hidden'}}><button key={chapter} className="w-orb" aria-label={stop.action+': '+stop.title} tabIndex={near&&ready?0:-1} onClick={()=>setDialog(chapter)}><Glyph type={stop.icon}/><span className="w-orb-glint"/><span className="w-orb-spark one"/><span className="w-orb-spark two"/></button></div>}
+    <footer className="w-bottom">
+      <div className={'w-discovery'+(near&&(ready||simple)?' visible':'')} aria-hidden={!near||(!ready&&!simple)}>
+        <button className="w-discovery-button" tabIndex={near&&(ready||simple)?0:-1} onClick={()=>setDialog(chapter)}><span className="w-discovery-icon"><Glyph type={stop.icon}/></span><span><strong>{stop.title}</strong><small>{stop.action}</small></span><Glyph type="arrow"/></button>
+      </div>
+      <div className="w-walk-row"><div className="w-hint">{chapter===STOPS.length-1&&near?'Fin del sendero':<><span className="w-desktop-hint">Rueda del mouse para avanzar</span><span className="w-mobile-hint">Desliza el dedo hacia abajo</span></>}</div>
+      <button className="w-walk" disabled={chapter===STOPS.length-1&&near||(!ready&&!simple)} onClick={()=>advance(LAST,true)}>Caminar <Glyph type="arrow"/></button></div>
+      <div className="w-progress" aria-label={'Recuerdo '+(chapter+1)+' de '+STOPS.length}>{STOPS.map((s,i)=><span key={s.key} className={i<=chapter?'seen':''}/>)}</div>
+    </footer>
+    <span className="w-visually-hidden" aria-live="polite">{near?stop.title:''}</span>
+    {dialog!==null&&<StopDialog index={dialog} onClose={()=>setDialog(null)}/>}
   </main>
 }

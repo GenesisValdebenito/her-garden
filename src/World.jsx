@@ -62,7 +62,7 @@ function Sun({ mapSize }) {
 
 const FX = new URLSearchParams(window.location.search).get('fx') !== '0' // ?fx=0 turns off post effects (debugging)
 
-export default function World({ quality = 'high', wedding = false, chapter = 0, reduced = false, onReady }) {
+export default function World({ quality = 'high', wedding = false, chapter = 0, trail, marker, onArrive, onReady }) {
   const cinematic = REEL || wedding
   const q = QUALITY[quality] || QUALITY.high
   return (
@@ -87,9 +87,9 @@ export default function World({ quality = 'high', wedding = false, chapter = 0, 
       <Pollen />
       <DriftingPetals />
       <LightRays />
-      {wedding ? <WeddingCamera chapter={chapter} reduced={reduced} onReady={onReady} /> : REEL ? <><ReelDriver /><ReelCamera /></> : <CameraDirector />}
+      {wedding ? <WeddingCamera trail={trail} marker={marker} onArrive={onArrive} onReady={onReady} /> : REEL ? <><ReelDriver /><ReelCamera /></> : <CameraDirector />}
       {cinematic && <DayNightFlowers />}
-      {wedding && chapter < 4 && <WeddingArch /> }
+      {wedding && <WeddingArch /> }
       <NightFlowers />
       <Fireflies />
       {cinematic && <FireflyHearts text={wedding ? 'Elías & Génesis' : 'for you'} />}
