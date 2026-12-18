@@ -9,4 +9,16 @@ export const STOPS = [
 ]
 export const FIRST = STOPS[0].p
 export const LAST = STOPS.at(-1).p
-export const nextStop = p => STOPS.findIndex(s => s.p > p + 0.00001)
+export const nextStop = p => STOPS.findIndex(s => s.p > p + .00001)
+export const previousStop = p => STOPS.findLastIndex(s => s.p < p - .00001)
+export const stopInDirection = (p, direction) => direction > 0 ? nextStop(p) : previousStop(p)
+
+// Clamp every gesture to a single stop; a reversal immediately discards queued movement.
+export function moveTrail(s, direction, amount, whole = false) {
+  const index = stopInDirection(s.p, direction)
+  if(index < 0) return -1
+  const dest = STOPS[index].p
+  if ((s.target-s.p)*direction < 0) s.target=s.p
+  s.target = whole ? dest : direction > 0 ? Math.min(dest,s.target+amount) : Math.max(dest,s.target-amount)
+  return index
+}

@@ -12,7 +12,7 @@ const HEARTS = [[-1.25, 2.9, 6.6, 0.3, 0], [0.55, 3.55, 7.4, 0.32, 1], [-1.55, 0
   [0.15, 3.9, 8.2, 0.24, 4], [-0.6, 0.0, 5.6, 0.19, 5], [0.9, 0.1, 5.9, 0.2, 6], [-2.0, 1.9, 7.8, 0.22, 7]]
 
 /** at night the fireflies gather: small glowing hearts float up, then the words "for you" are written in the air */
-export default function FireflyHearts({ text = 'for you' }) {
+export default function FireflyHearts({ text = 'for you', wedding = false }) {
   const { points, geo } = useMemo(() => {
     const N = (MAX_TEXT + HEARTS.length * HEART_PTS) * GHOSTS
     const g = new THREE.BufferGeometry()
@@ -20,9 +20,9 @@ export default function FireflyHearts({ text = 'for you' }) {
     g.setDrawRange(0, 0)
     const m = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      uniforms: { uT: { value: 0 }, uNight: tod.uNight, uPx: { value: Math.min(window.devicePixelRatio, 2) }, uR: { value: new THREE.Vector3() } },
+      uniforms: { uT: { value: 0 }, uNight: tod.uNight, uPx: { value: Math.min(window.devicePixelRatio, 2) }, uR: { value: new THREE.Vector3() }, uWedding: {value:wedding?1:0} },
       vertexShader: /* glsl */ `
-        uniform float uT, uNight, uPx; uniform vec3 uR;
+        uniform float uT, uNight, uPx, uWedding; uniform vec3 uR;
         attribute vec3 aCenter, aOff, aTime; attribute vec4 aS;   // aS: seeds xyz, w = 0 words / 1 heart ;  aTime: gather start, rise start, ghost index
         varying float vA; varying float vHeart;
         vec3 at(float t){
@@ -47,22 +47,23 @@ export default function FireflyHearts({ text = 'for you' }) {
           float wake = smoothstep(0.3 + aS.y * 0.4, 0.55 + aS.y * 0.4, uNight);
           vA = wake * (0.12 + 0.88 * blink) * (k < 0.5 ? 1.0 : flying * pow(1.0 - k / ${GHOSTS}.0, 2.0) * 0.7) * smoothstep(0.6, 2.0, -mv.z);
           vHeart = aS.w;
-          gl_PointSize = min((k < 0.5 ? 3.4 + aS.w * 0.8 : 2.4) * uPx * 7.0 / -mv.z * (1.0 + 0.4 * (1.0 - g)), 12.0 * uPx);
+          vA *= 1.0-uWedding*(1.0-vHeart)*smoothstep(18.7,19.7,uT);
+          gl_PointSize = min((k < 0.5 ? mix(3.4,1.9,uWedding) + aS.w * 0.8 : mix(2.4,1.25,uWedding)) * uPx * 7.0 / -mv.z * (1.0 + 0.4 * (1.0 - g)), 12.0 * uPx);
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: /* glsl */ `
-        varying float vA, vHeart;
+        varying float vA, vHeart; uniform float uWedding;
         void main(){
           float d = length(gl_PointCoord - 0.5);
           float core = smoothstep(0.5, 0.0, d); core *= core;
           vec3 col = mix(vec3(1.0, 0.84, 0.48), vec3(1.0, 0.52, 0.66), vHeart);
-          gl_FragColor = vec4(col * core * vA * 9.0, 1.0);
+          gl_FragColor = vec4(col * core * vA * mix(9.0,mix(2.4,3.2,vHeart),uWedding), 1.0);
         }`,
     })
     const o = new THREE.Points(g, m)
     o.frustumCulled = false
-    return { points: o, geo: g }
-  }, [])
+    return {points:o,geo:g}
+  }, [wedding])
 
   useEffect(() => {
     let dead = false
@@ -80,10 +81,11 @@ export default function FireflyHearts({ text = 'for you' }) {
       const cx = cv.getContext('2d')
       cx.font = '220px "Great Vibes"'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.fillStyle = '#fff'
       cx.fillText(text, 700, 280)
-      const w = cx.measureText(text).width, scale = 2.9 / w
+      const w = cx.measureText(text).width, scale = (wedding ? (window.innerWidth/window.innerHeight<.85?2.35:3.3) : 2.9) / w
       const img = cx.getImageData(0, 0, cv.width, cv.height).data
       const Rn = rng(2024), pts = []
-      for (let y = 0; y < cv.height; y += 3) for (let x = 0; x < cv.width; x += 3) if (img[(y * cv.width + x) * 4 + 3] > 140) pts.push([x + (Rn() - 0.5) * 1.8, y + (Rn() - 0.5) * 1.8])
+      const step = wedding ? 5 : 3
+      for (let y = 0; y < cv.height; y += step) for (let x = 0; x < cv.width; x += step) if (img[(y * cv.width + x) * 4 + 3] > 140) pts.push([x + (Rn() - 0.5) * 1.8, y + (Rn() - 0.5) * 1.8])
       while (pts.length > MAX_TEXT) pts.splice(Math.floor(Rn() * pts.length), 1)
       const items = []     // [center, offset, kind, gatherStart, riseStart]
       for (const [x, y] of pts) {
@@ -117,9 +119,9 @@ export default function FireflyHearts({ text = 'for you' }) {
       geo.setDrawRange(0, v)
       window.__heartsReady = true
     })()
-    return () => { dead = true }
-  }, [geo, points, text])
+    return () => {dead=true}
+  }, [geo, points, text, wedding])
 
-  useFrame(() => { points.material.uniforms.uT.value = reel.t })
-  return <primitive object={points} />
+  useFrame(()=>{points.material.uniforms.uT.value=reel.t})
+  return <primitive object={points}/>
 }

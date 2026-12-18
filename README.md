@@ -62,7 +62,12 @@ You get `her_garden_reel.mp4` (1080×1920, 30 fps).
 ## Prototipo de invitación · Elías & Génesis
 
 La ruta principal muestra la invitación 3D del 22 de enero de 2027, con seis
-recuerdos por un sendero que avanza con el botón Caminar, el teclado o gestos.
+recuerdos por un sendero reversible. Rueda hacia abajo para avanzar y hacia
+arriba para regresar; en móvil mantener pulsado los botones Caminar/Regresar.
+Arrastrar el jardín permite mirar a los lados y hacia atrás. Cada llegada
+detiene el desplazamiento y centra la burbuja; Enfocar recuerdo restablece la
+orientación. El recorrido comienza desde una vista aérea y vuelve a ella
+cuando se cierra el recuerdo final o se pulsa Vista final.
 La foto inicial del jardín aparece desde el HTML; una flor SVG indica la carga
 mientras se prepara WebGL. Tras dos fotogramas renderizados, el jardín 3D aparece
 con una transición suave. La opción **Vista con foto** conserva los recuerdos y

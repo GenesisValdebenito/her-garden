@@ -26,7 +26,7 @@
 .w-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .w-invite{--ivory:#fff8e8;--ink:#302d25;position:fixed;inset:0;isolation:isolate;color:var(--ivory);background:#40503d;font-family:Manrope,system-ui,sans-serif;overflow:hidden;touch-action:none}
 .w-scene,.w-shade{position:absolute;inset:0;z-index:-2}
-.w-scene{background:url(/wedding/posters/inicio.webp) center/cover no-repeat,var(--w-garden-placeholder) center/cover no-repeat,#253b2c}
+.w-scene{background:url(/wedding/posters/panorama-dia.webp) center/cover no-repeat,var(--w-garden-placeholder) center/cover no-repeat,#253b2c}
 .w-poster-stack,.w-poster,.w-live{position:absolute;inset:0;width:100%;height:100%}
 .w-poster{display:block;object-fit:cover;object-position:center;opacity:1}
 .w-poster.active{animation:w-poster-in .65s ease}
@@ -97,3 +97,43 @@
 
 @media(max-width:700px){.w-scene{background-position:68% center,68% center}.w-poster{object-position:68% center}.w-poster[data-stop=eventos],.w-poster[data-stop=detalles],.w-poster[data-stop=final]{object-position:50% center}.w-poster[data-stop=confirmar]{object-position:38% center}.w-top{padding:16px 14px}.w-names h1{font-size:31px}.w-names p{font-size:10px}.w-top-actions button{padding:6px 9px;font-size:10px;min-height:38px}.w-top-actions button:first-child{width:38px}.w-bottom{gap:8px;padding-bottom:max(15px,env(safe-area-inset-bottom))}.w-discovery{max-width:335px}.w-discovery-button{padding:9px 12px}.w-discovery-button strong{font-size:21px}.w-desktop-hint{display:none}.w-mobile-hint{display:inline}.w-dialog{margin-bottom:max(12px,env(safe-area-inset-bottom));max-height:78dvh}.w-dialog-inner{padding:24px 20px 18px}.w-dialog h2{font-size:32px}}
 @media(prefers-reduced-motion:reduce){.w-orb,.w-discovery,.w-poster,.w-live,.w-grow-stem,.w-grow-flower,.w-grow-spark{animation:none;transition:none}.w-grow-stem{stroke-dashoffset:0}}
+
+/* Cinematic entrance, walking controls and a discrete focus aid. */
+.w-overview-card{position:absolute;bottom:max(10%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 32px));text-align:center;text-shadow:0 2px 18px #101b15e6;pointer-events:none}
+.w-overview-card p{font-size:13px;letter-spacing:.12em;margin:0 0 3px}
+.w-phase-welcome .w-shade,.w-phase-ended .w-shade{background:linear-gradient(180deg,#1824198c,transparent 23%,transparent 46%,#101b15bd 100%)}
+.w-overview-card h2{font:500 clamp(42px,7vw,70px)/1.05 'Cormorant Garamond',Georgia,serif;margin:0 0 20px;color:#fff8e8}
+.w-overview-card button{pointer-events:auto}
+.w-start-guide{display:flex;align-items:center;justify-content:center;gap:7px;font-size:12px;margin-top:15px}
+.w-start-guide svg{width:22px;height:22px;animation:w-guide 1.8s ease-in-out infinite}
+.w-start-guide svg:nth-of-type(2){display:none}
+@keyframes w-guide{0%,100%{transform:translateY(0);opacity:.8}50%{transform:translateY(4px);opacity:1}}
+.w-walk-row{gap:10px}
+.w-walk{min-width:118px;min-height:46px;justify-content:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;position:relative}
+.w-walk.w-forward,.w-walk.w-finish{background:#e9dbadf5!important;color:#233527;border-color:#f8e7b9!important;font-weight:600}
+.w-walk.holding{transform:scale(.96);box-shadow:0 0 0 5px #f6df9c44,0 0 17px #e9dbad77}
+.w-walk.w-prompt::after{content:'';position:absolute;inset:-4px;border:1px solid #fff0b6;border-radius:inherit;pointer-events:none;animation:w-press-ring 1.8s ease-out infinite}
+@keyframes w-press-ring{0%{transform:scale(.97);opacity:.85}100%{transform:scale(1.20);opacity:0}}
+.w-coach{font-size:12px;color:#fff7df;padding:6px 11px;border-radius:22px;background:#182e25cf;max-width:100%;text-align:center}
+.w-coach-desktop,.w-coach-mobile{display:flex;align-items:center;gap:5px}
+.w-coach svg{width:20px;height:20px;animation:w-guide 1.8s ease-in-out infinite}
+.w-coach-mobile{display:none}
+.w-refocus{pointer-events:auto;display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 13px;border-radius:22px!important;border:1px solid #e7d9ac88!important;background:#162e26cc!important;font-size:12px!important}
+.w-refocus svg{width:18px;height:18px}
+.w-invite.w-phase-walk{cursor:grab}.w-invite.w-phase-walk:active{cursor:grabbing}
+.w-end-card h2{font-size:clamp(42px,7vw,72px)}
+@media(max-width:700px){
+ .w-start-guide svg:nth-of-type(1),.w-coach-desktop{display:none}
+ .w-start-guide svg:nth-of-type(2),.w-coach-mobile{display:flex}
+ .w-overview-card{bottom:max(9%,env(safe-area-inset-bottom));}
+ .w-walk{min-width:126px;min-height:48px}
+ .w-hint{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.w-walk.w-prompt::after,.w-start-guide svg,.w-coach svg{animation:none}}
+
+.w-poster.w-panorama{object-position:center}
+
+.w-final-signature{position:absolute;left:50%;top:31%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 32px);z-index:1;color:#ffedc0;font:400 clamp(38px,6vw,70px)/1.1 'Great Vibes',Georgia,serif;white-space:nowrap;text-align:center;text-shadow:0 0 7px #ffd88f66,0 2px 5px #191827;pointer-events:none;animation:w-signature-in 1.15s ease both}
+@keyframes w-signature-in{from{opacity:0;filter:blur(1.5px)}to{opacity:1;filter:blur(0)}}
+@media(max-width:700px){.w-final-signature{font-size:clamp(35px,10vw,54px);top:32%}}
+@media(prefers-reduced-motion:reduce){.w-final-signature{animation:none}}

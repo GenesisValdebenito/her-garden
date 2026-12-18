@@ -62,7 +62,7 @@ function Sun({ mapSize }) {
 
 const FX = new URLSearchParams(window.location.search).get('fx') !== '0' // ?fx=0 turns off post effects (debugging)
 
-export default function World({ quality = 'high', wedding = false, chapter = 0, trail, marker, onArrive, onReady }) {
+export default function World({ quality = 'high', wedding = false, chapter = 0, trail, marker, onArrive, onReady, onPhase }) {
   const cinematic = REEL || wedding
   const q = QUALITY[quality] || QUALITY.high
   return (
@@ -87,16 +87,16 @@ export default function World({ quality = 'high', wedding = false, chapter = 0, 
       <Pollen />
       <DriftingPetals />
       <LightRays />
-      {wedding ? <WeddingCamera trail={trail} marker={marker} onArrive={onArrive} onReady={onReady} /> : REEL ? <><ReelDriver /><ReelCamera /></> : <CameraDirector />}
+      {wedding ? <WeddingCamera trail={trail} marker={marker} onArrive={onArrive} onReady={onReady} onPhase={onPhase} /> : REEL ? <><ReelDriver /><ReelCamera /></> : <CameraDirector />}
       {cinematic && <DayNightFlowers />}
       {wedding && <WeddingArch /> }
       <NightFlowers />
       <Fireflies />
-      {cinematic && <FireflyHearts text={wedding ? 'Elías & Génesis' : 'for you'} />}
+      {cinematic && <FireflyHearts text={wedding ? 'Elías & Génesis' : 'for you'} wedding={wedding} />}
       {FX && <EffectComposer multisampling={wedding ? 0 : 4}>
         {q.dof && !wedding ? <DepthOfField worldFocusDistance={4.5} worldFocusRange={9} bokehScale={2.2} /> : <></>}
         <NightGrade />
-        <Bloom mipmapBlur luminanceThreshold={0.82} luminanceSmoothing={0.25} intensity={0.45} radius={0.65} />
+        <Bloom mipmapBlur luminanceThreshold={0.82} luminanceSmoothing={0.25} intensity={wedding ? 0.27 : 0.45} radius={wedding ? 0.5 : 0.65} />
         <Vignette eskil={false} offset={0.35} darkness={0.42} />
       </EffectComposer>}
     </>
