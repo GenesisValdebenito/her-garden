@@ -59,7 +59,7 @@
 .w-bottom{position:absolute;bottom:0;left:0;right:0;padding:0 clamp(16px,4vw,52px) max(18px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:10px;pointer-events:none}
 .w-discovery{max-width:min(360px,100%);width:100%;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;pointer-events:none}
 .w-discovery.visible{opacity:1;transform:none;pointer-events:auto}
-.w-discovery-button{display:flex;align-items:center;text-align:left;gap:12px;width:100%;padding:10px 15px;background:linear-gradient(125deg,#162e26e3,#263b2ad9)!important;border:1px solid #dfd6a88c!important;border-radius:14px;box-shadow:0 4px 20px #172e264d}
+.w-discovery-button{display:flex;align-items:center;text-align:left;gap:12px;width:100%;padding:10px 15px;background:linear-gradient(125deg,#162e2673,#263b2a85)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid #dfd6a88c!important;border-radius:14px;box-shadow:0 4px 20px #172e264d}
 .w-discovery-button>span:nth-child(2){flex:1;min-width:0}
 .w-discovery-button strong{display:block;font:600 23px/1.05 'Cormorant Garamond',Georgia,serif;color:#fff7df}
 .w-discovery-button small{display:block;font-size:11px;color:#f0e3bc;margin-top:3px}
@@ -159,8 +159,8 @@
 .w-performance{position:absolute;z-index:8;right:clamp(12px,4vw,52px);top:92px;width:min(340px,calc(100% - 24px));padding:12px 15px;border:1px solid #d8c9a766;border-radius:14px;background:#172821ee;box-shadow:0 8px 26px #10181055;font-size:12px}
 .w-performance p{margin:0 0 8px;line-height:1.5}
 .w-performance button{font-size:11px;text-decoration:underline;padding:8px 6px}
-.w-dialog{inset:auto clamp(20px,3.5vw,55px) clamp(24px,5vh,55px) auto;margin:0;width:min(390px,calc(100% - 36px));background:linear-gradient(145deg,#262018a8,#19251cbf);backdrop-filter:blur(12px) saturate(120%);border:1px solid #e5d5b35c;border-radius:19px;color:#fff5e5;box-shadow:0 12px 38px #17201650;animation:w-card-in .25s ease-out;color-scheme:dark}
-.w-dialog::backdrop{background:#0b171522}
+.w-dialog{inset:auto clamp(20px,3.5vw,55px) clamp(24px,5vh,55px) auto;margin:0;width:min(390px,calc(100% - 36px));background:linear-gradient(145deg,#26201852,#19251c70);backdrop-filter:blur(7px) saturate(115%);-webkit-backdrop-filter:blur(7px) saturate(115%);border:1px solid #e5d5b35c;border-radius:19px;color:#fff5e5;box-shadow:0 12px 38px #17201650;animation:w-card-in .25s ease-out;color-scheme:dark}
+.w-dialog::backdrop{background:#0b17150c}
 .w-dialog h2{font-weight:600;margin-bottom:9px;color:#fff8ed;font-size:36px}
 .w-dialog .w-note,.w-dialog .w-demo{color:#e3d8c3}
 .w-dialog .w-events{border:0;position:relative;padding-left:0;margin:16px 0}
@@ -169,15 +169,15 @@
 .w-dialog .w-events div:not(:last-child)::after{content:'';position:absolute;left:5px;top:calc(50% + 7px);height:calc(100% - 14px);border-left:1px dotted #d8c4a08c}
 .w-dialog .w-events time{font-size:26px;color:#f1d9ad;min-width:52px}
 .w-dialog .w-events span{font-size:13px;color:#fff7e9}
-.w-dialog .w-return{border:1px solid #e9d7b354!important;border-radius:999px;background:#e8d4a711;color:#f5e1bb!important;padding:9px 12px!important;margin-top:16px}
+.w-dialog .w-return{border:1px solid #e9d7b354!important;border-radius:999px;background:#e8d4a708;color:#fff4dc!important;padding:9px 12px!important;margin-top:16px}
 .w-dialog .w-return:hover{background:#e8d4a72b}
 .w-dialog .w-details div{border-top-color:#dfc6a141}
 .w-dialog .w-form input:not([type=radio]):not([type=checkbox]){background:#0c181a70;color:#fff8eb;border-color:#e4d5ad70;border-radius:7px}
 .w-dialog .w-error{color:#ffc2ae}.w-dialog .w-link{color:#f2d8a6!important}
-.w-dialog-video{inset:0;margin:auto;width:min(780px,calc(100% - 40px));max-height:90dvh;height:fit-content;background:#17201df0}
+.w-dialog-video{inset:0;margin:auto;width:min(780px,calc(100% - 40px));max-height:90dvh;height:fit-content;background:#17201d6b}
 .w-dialog-video .w-memory-video{aspect-ratio:16/9;max-height:60dvh;object-fit:contain}
 .w-dialog-video .w-note{margin:8px 0 0}
-.w-dialog-video::backdrop{background:#101a1670}
+.w-dialog-video::backdrop{background:#101a1626}
 @keyframes w-card-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:700px){
  .w-gate-content{max-width:420px}.w-gate-sub{max-width:290px;margin-bottom:27px}.w-gate h1{font-size:clamp(42px,10vw,62px)}
@@ -189,3 +189,9 @@
 @media(prefers-reduced-motion:reduce){.w-gate-star,.w-gate-stars i,.w-dialog{animation:none}}
 
 .w-reading .w-bottom > :not(.w-progress){visibility:hidden}.w-reading .w-marker{visibility:hidden!important}
+
+/* Lighter garden glass, with contrast on the lettering rather than an opaque card. */
+.w-dialog,.w-discovery-button{text-shadow:0 1px 3px #10170fda,0 2px 8px #10170f90}
+.w-dialog :is(input,textarea,select){text-shadow:none}
+.w-dialog .w-memory-empty{background:linear-gradient(145deg,#ebd9bb12,#19251c25);border-color:#e5d5b35c}
+.w-dialog .w-memory-empty small{color:#fff5e5}
